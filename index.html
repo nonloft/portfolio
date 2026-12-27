@@ -24,27 +24,18 @@
     font-family:var(--mono); font-size:15px; line-height:1.55;
     -webkit-font-smoothing:antialiased; overflow-x:hidden;
   }
+  body.locked{overflow:hidden; height:100svh}
   ::selection{background:var(--violet); color:#fff}
   a{color:inherit}
   :focus-visible{outline:2px solid var(--violet); outline-offset:3px; border-radius:6px}
-
-  /* ---------- ambient room backdrop ---------- */
-  .room-bg{position:fixed; inset:0; z-index:-2; overflow:hidden;
-    background:
-      radial-gradient(1100px 620px at 50% -8%, rgba(255,255,255,.06), transparent 62%),
-      radial-gradient(900px 700px at 10% 108%, var(--violet-dim), transparent 60%),
-      radial-gradient(860px 640px at 92% 105%, rgba(70,90,255,.16), transparent 60%),
-      linear-gradient(180deg,#101017 0%, var(--bg) 46%, #08080c 100%);
-  }
-  .vignette{position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.55) 100%);}
-  #dust{position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.55}
+  .sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
 
   .wrap{width:min(920px,92vw); margin:0 auto; padding:0 0 90px}
 
   /* ---------- enter gate ---------- */
   #gate{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
-    background:#08080c; cursor:pointer; transition:opacity .7s ease, visibility .7s;}
+    background:rgba(6,6,10,.78); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    cursor:pointer; transition:opacity .8s ease, visibility .8s;}
   #gate.gone{opacity:0; visibility:hidden; pointer-events:none}
   #gate .gate-inner{text-align:center}
   #gate .gate-mark{font-family:var(--disp); font-weight:700; font-size:clamp(22px,4vw,34px); letter-spacing:.06em}
@@ -52,27 +43,36 @@
     animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
 
-  /* ---------- hero ---------- */
-  .hero{min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:64px 0 40px}
-  .avatar{width:132px; height:132px; border-radius:50%; padding:3px; position:relative;
-    background:conic-gradient(from 210deg, transparent, var(--violet), transparent 40%, transparent 60%, rgba(90,200,255,.7), transparent);
-    box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06), 0 0 46px var(--violet-dim)}
-  .avatar svg{display:block; width:100%; height:100%}
-  h1{font-family:var(--disp); font-weight:900; font-size:clamp(44px,9vw,84px); line-height:1.02;
-    margin:26px 0 6px; letter-spacing:.01em;
-    background:linear-gradient(180deg,#ffffff 10%,#c9c9dd 55%,#8f8fae 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:none; filter:drop-shadow(0 6px 22px rgba(139,108,255,.25))}
-  .handle{color:var(--dim); font-size:14px}
-  .handle b{color:var(--ink); font-weight:500}
-  .status{display:inline-flex; align-items:center; gap:9px; margin-top:16px; padding:7px 14px;
-    border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.03); font-size:13px; color:var(--dim)}
-  .dot{width:8px; height:8px; border-radius:50%; background:#5ee07a; box-shadow:0 0 10px #5ee07a; animation:pulse 2.4s infinite}
-  .tags{display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:18px}
-  .tag{padding:5px 12px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; color:var(--dim); background:rgba(255,255,255,.02)}
-  .tag b{color:var(--ink); font-weight:500}
-  .enter-hint{margin-top:34px; color:var(--faint); font-size:12px; letter-spacing:.22em; text-transform:uppercase; animation:pulse 2.6s infinite}
+  /* ---------- the room ---------- */
+  .room-hero{position:relative; height:100svh; min-height:560px; overflow:hidden; background:#0a0a0e}
+  #room{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .room-vignette{position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(115% 88% at 50% 42%, transparent 52%, rgba(0,0,0,.62) 100%)}
+  .grain{position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")}
+  .room-bar{position:absolute; left:0; right:0; bottom:0; display:flex; align-items:flex-end; justify-content:space-between;
+    gap:16px; padding:22px clamp(16px,4vw,44px) 20px; pointer-events:none}
+  .room-id{pointer-events:auto}
+  .room-id .name{font-family:var(--disp); font-weight:700; font-size:clamp(17px,2.6vw,24px); letter-spacing:.03em;
+    text-shadow:0 2px 18px rgba(0,0,0,.8)}
+  .status{display:inline-flex; align-items:center; gap:8px; margin-top:7px; padding:5px 11px;
+    border:1px solid rgba(255,255,255,.12); border-radius:999px; background:rgba(8,8,12,.55); backdrop-filter:blur(6px);
+    font-size:12px; color:#c9c9d8}
+  .dot{width:7px; height:7px; border-radius:50%; background:#5ee07a; box-shadow:0 0 9px #5ee07a; animation:pulse 2.4s infinite}
+  .room-links{display:flex; gap:9px; flex-wrap:wrap; justify-content:flex-end; pointer-events:auto}
+  .chip{display:inline-flex; align-items:center; gap:7px; text-decoration:none; font-size:12.5px; color:#dcdce8;
+    padding:8px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(8,8,12,.55);
+    backdrop-filter:blur(6px); transition:.2s}
+  .chip:hover{border-color:var(--violet); background:rgba(139,108,255,.18); color:#fff}
+  .chip svg{width:14px; height:14px}
+  .room-hint{position:absolute; left:50%; bottom:92px; transform:translateX(-50%); white-space:nowrap;
+    color:rgba(230,230,245,.55); font-size:11px; letter-spacing:.24em; text-transform:uppercase;
+    text-shadow:0 1px 10px rgba(0,0,0,.9); animation:pulse 2.8s infinite}
+  @media (max-width:680px){
+    .room-bar{flex-direction:column; align-items:flex-start}
+    .room-links{justify-content:flex-start}
+    .room-hint{display:none}
+  }
 
   section{margin-top:84px}
   .sec-title{display:flex; align-items:baseline; gap:14px; margin-bottom:20px}
@@ -99,10 +99,9 @@
   .card p{margin:0; color:var(--dim); font-size:13.5px; flex:1}
   .badge{font-size:11px; color:var(--violet); border:1px solid rgba(139,108,255,.4); padding:3px 9px; border-radius:999px; white-space:nowrap}
   .card .links{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
-  .chip{display:inline-flex; align-items:center; gap:7px; text-decoration:none; font-size:12.5px;
+  .mini{display:inline-flex; align-items:center; gap:7px; text-decoration:none; font-size:12.5px;
     padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.03); transition:.2s}
-  .chip:hover{border-color:var(--violet); color:#fff; background:rgba(139,108,255,.14)}
-  .chip svg{width:14px; height:14px; flex:none}
+  .mini:hover{border-color:var(--violet); color:#fff; background:rgba(139,108,255,.14)}
 
   .links-row{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
   @media (max-width:680px){.links-row{grid-template-columns:1fr}}
@@ -127,53 +126,41 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important; transition:none!important}
     .reveal{opacity:1; transform:none}
-    #gate{display:none}
   }
 </style>
 </head>
-<body>
-<div class="room-bg"></div>
-<canvas id="dust" aria-hidden="true"></canvas>
-<div class="vignette"></div>
-
-<div id="gate" role="button" tabindex="0" aria-label="Войти">
+<body class="locked">
+<div id="gate" role="button" tabindex="0" aria-label="Войти в комнату">
   <div class="gate-inner">
     <div class="gate-mark">nonloft</div>
     <div class="gate-sub">click to enter</div>
   </div>
 </div>
 
-<div class="wrap">
-  <header class="hero">
-    <div class="avatar" aria-hidden="true">
-      <svg viewBox="0 0 128 128" role="img" aria-label="Аватар nonloft">
-        <defs>
-          <radialGradient id="ag" cx="38%" cy="30%" r="85%">
-            <stop offset="0%" stop-color="#2b2b3a"/><stop offset="55%" stop-color="#17171f"/><stop offset="100%" stop-color="#0d0d13"/>
-          </radialGradient>
-          <linearGradient id="at" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9a9ab2"/>
-          </linearGradient>
-        </defs>
-        <circle cx="64" cy="64" r="62" fill="url(#ag)"/>
-        <circle cx="64" cy="64" r="62" fill="none" stroke="rgba(255,255,255,.10)"/>
-        <text x="64" y="82" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="900" font-size="46" fill="url(#at)">N</text>
-        <circle cx="92" cy="90" r="7" fill="#5ee07a" stroke="#0b0b0f" stroke-width="3"/>
-      </svg>
+<header class="room-hero" id="room-hero">
+  <h1 class="sr-only">nonloft — разработчик ботов и сервисов</h1>
+  <canvas id="room" role="img" aria-label="Тёмная комната: окно с дождём, стол с монитором, лампа, неоновая вывеска nonloft"></canvas>
+  <div class="room-vignette"></div>
+  <div class="grain"></div>
+  <div class="room-hint">двигай мышкой — осмотрись</div>
+  <div class="room-bar">
+    <div class="room-id">
+      <div class="name">nonloft</div>
+      <div class="status"><span class="dot" aria-hidden="true"></span> online — беру проекты и дорабатываю ботов</div>
     </div>
-    <h1>nonloft</h1>
-    <div class="handle">aka <b>Orion</b> · разработчик ботов и сервисов</div>
-    <div class="status"><span class="dot" aria-hidden="true"></span> online — беру проекты и дорабатываю ботов</div>
-    <div class="tags">
-      <span class="tag"><b>&lt;/&gt;</b> Python</span>
-      <span class="tag">Telegram Bots</span>
-      <span class="tag">Amvera</span>
-      <span class="tag">VPN-инфраструктура</span>
-      <span class="tag">Автоматизация</span>
-    </div>
-    <div class="enter-hint">листай вниз</div>
-  </header>
+    <nav class="room-links" aria-label="Ссылки">
+      <a class="chip" href="https://github.com/nonloft" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 1.67 1.28 1.67 2.54 0 1.83-.41 1.28-.07 2.96.14 4.08C18.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        GitHub</a>
+      <a class="chip" href="https://t.me/EaveVPNbot" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.3 18.7 18.4c-.24 1.07-.88 1.33-1.78.83l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.36-5.09 9.27-8.38c.4-.36-.09-.56-.63-.2L7.9 10.9.84 8.69c-1.5-.47-1.54-1.5.32-2.22L18.5 2.2c1.28-.47 3.3.29 3.4 1.1z"/></svg>
+        @EaveVPNbot</a>
+      <a class="chip" href="https://t.me/EaveVPN" target="_blank" rel="noopener">канал @EaveVPN</a>
+    </nav>
+  </div>
+</header>
 
+<div class="wrap">
   <main>
     <section id="about" class="reveal">
       <div class="sec-title"><h2>обо мне</h2><div class="rule"></div><span class="meta">~/about</span></div>
@@ -191,8 +178,8 @@
           <div class="top"><h3>EaveVPN</h3><span class="badge">VPN · live</span></div>
           <p>Бесплатный VPN в Telegram: подписка по ссылке и QR, серверы по всему миру, LTE и обход блокировок. Без рекламы и платных тарифов.</p>
           <div class="links">
-            <a class="chip" href="https://t.me/EaveVPNbot" target="_blank" rel="noopener">→ бот @EaveVPNbot</a>
-            <a class="chip" href="https://t.me/EaveVPN" target="_blank" rel="noopener">→ канал @EaveVPN</a>
+            <a class="mini" href="https://t.me/EaveVPNbot" target="_blank" rel="noopener">→ бот @EaveVPNbot</a>
+            <a class="mini" href="https://t.me/EaveVPN" target="_blank" rel="noopener">→ канал @EaveVPN</a>
           </div>
         </article>
 
@@ -200,7 +187,7 @@
           <div class="top"><h3>Eave Guard</h3><span class="badge">moderation</span></div>
           <p>Антиспам-модератор чата: капча, фильтры ссылок и 18+, предупреждения и муты, закрепление правил и открепление постов канала. Только один polling-инстанс.</p>
           <div class="links">
-            <a class="chip" href="https://github.com/nonloft" target="_blank" rel="noopener">→ GitHub</a>
+            <a class="mini" href="https://github.com/nonloft" target="_blank" rel="noopener">→ GitHub</a>
           </div>
         </article>
 
@@ -208,7 +195,7 @@
           <div class="top"><h3>Telegram-боты</h3><span class="badge">bots</span></div>
           <p>Боты под ключ и доработка существующих: меню, подписки, конфигураторы, статистика в ЛС, деплой на Amvera и поддержка после запуска.</p>
           <div class="links">
-            <a class="chip" href="https://t.me/EaveVPNbot" target="_blank" rel="noopener">→ написать</a>
+            <a class="mini" href="https://t.me/EaveVPNbot" target="_blank" rel="noopener">→ написать</a>
           </div>
         </article>
 
@@ -216,7 +203,7 @@
           <div class="top"><h3>Автоматизация</h3><span class="badge">scripts</span></div>
           <p>Парсинг, генерация конфигов, служебные скрипты и интеграции. Разовые задачи или постоянная поддержка сервисов.</p>
           <div class="links">
-            <a class="chip" href="https://github.com/nonloft" target="_blank" rel="noopener">→ GitHub</a>
+            <a class="mini" href="https://github.com/nonloft" target="_blank" rel="noopener">→ GitHub</a>
           </div>
         </article>
       </div>
@@ -255,52 +242,549 @@
 </div>
 
 <script>
-  // enter gate
-  const gate = document.getElementById('gate');
-  function enter(){ gate.classList.add('gone'); document.getElementById('dust').style.opacity = .55; }
+(function(){
+  "use strict";
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- gate ---------- */
+  var gate = document.getElementById('gate'), entered = false;
+  function enter(){
+    if (entered) return; entered = true;
+    gate.classList.add('gone');
+    document.body.classList.remove('locked');
+  }
   gate.addEventListener('click', enter);
-  gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
-  setTimeout(enter, 6000);
+  gate.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
+  addEventListener('wheel', enter, { passive:true });
+  addEventListener('touchstart', enter, { passive:true });
+  setTimeout(enter, 7000);
+  if (reduced) enter();
 
-  // reveal on scroll
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  /* ---------- reveal ---------- */
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold:.12 });
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
-  // footer year + clock
+  /* ---------- footer ---------- */
   document.getElementById('year').textContent = new Date().getFullYear();
-  const clock = document.getElementById('clock');
+  var clock = document.getElementById('clock');
   function tick(){ clock.textContent = new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' }); }
   tick(); setInterval(tick, 30000);
 
-  // drifting dust particles
-  const cv = document.getElementById('dust'), ctx = cv.getContext('2d');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, parts = [];
+  /* ================= THE ROOM ================= */
+  var canvas = document.getElementById('room');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  // seeded rng for stable scenery
+  function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = mulberry32(1337);
+
+  // rain drops (window-local coords)
+  var rain = [];
+  for (var i = 0; i < 70; i++) rain.push({ x: rnd(), y: rnd(), v: .55 + rnd() * .8, l: 6 + rnd() * 10 });
+
+  // buildings outside the window
+  var buildings = [];
+  (function(){ var x = 0; while (x < 1){ var w = .08 + rnd() * .14; buildings.push({ x:x, w:w, h:.18 + rnd() * .3 }); x += w + .015; } })();
+
+  // books on the shelf
+  var books = [];
+  (function(){ var cols = ['#39405a','#584a3d','#2e4a44','#5c4a70','#6b4a44','#44506b','#3d3d33'];
+    for (var i = 0; i < 9; i++) books.push({ w:.55 + rnd() * .8, h:.72 + rnd() * .35, c: cols[i % cols.length] }); })();
+
+  // code lines on the monitor
+  var codeCols = ['rgba(150,170,255,.75)','rgba(190,200,230,.65)','rgba(120,220,160,.6)','rgba(255,205,140,.55)','rgba(139,108,255,.7)'];
+  var codeLines = [];
+  for (var j = 0; j < 16; j++) codeLines.push({ ind: rnd() * .3, w: .3 + rnd() * .55, c: codeCols[Math.floor(rnd() * codeCols.length)] });
+
+  // dust motes
+  var dust = [];
+  for (var k = 0; k < 44; k++) dust.push({ x: rnd(), y: rnd(), r: .8 + rnd() * 1.8, a: .05 + rnd() * .16, ph: rnd() * 6.28, sp: .4 + rnd() * .8 });
+
   function resize(){
-    W = cv.width = innerWidth; H = cv.height = innerHeight;
-    const n = Math.min(90, Math.floor(W * H / 22000));
-    parts = Array.from({length:n}, () => ({
-      x: Math.random()*W, y: Math.random()*H,
-      r: Math.random()*1.6 + .4,
-      vx: (Math.random()-.5)*.12, vy: (Math.random()-.5)*.08 - .02,
-      a: Math.random()*.5 + .15, ph: Math.random()*6.28
-    }));
+    var hero = document.getElementById('room-hero');
+    var r = hero.getBoundingClientRect();
+    DPR = Math.min(devicePixelRatio || 1, 1.75);
+    W = Math.max(320, r.width); H = Math.max(320, r.height);
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (reduced) draw(0);
   }
-  resize(); addEventListener('resize', resize);
-  if (!reduced){
-    (function loop(ts){
-      ctx.clearRect(0,0,W,H);
-      for (const p of parts){
-        p.x += p.vx; p.y += p.vy + Math.sin(ts/1600 + p.ph)*.05;
-        if (p.x < -4) p.x = W+4; if (p.x > W+4) p.x = -4;
-        if (p.y < -4) p.y = H+4; if (p.y > H+4) p.y = -4;
-        const tw = .6 + .4*Math.sin(ts/900 + p.ph);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
-        ctx.fillStyle = 'rgba(200,205,230,' + (p.a*tw).toFixed(3) + ')'; ctx.fill();
+  addEventListener('resize', resize);
+
+  // pointer parallax
+  var mxT = 0, myT = 0, mx = 0, my = 0;
+  function onMove(x, y){
+    mxT = (x / innerWidth - .5) * 2;
+    myT = (y / innerHeight - .5) * 2;
+  }
+  addEventListener('mousemove', function(e){ onMove(e.clientX, e.clientY); }, { passive:true });
+  addEventListener('touchmove', function(e){ if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive:true });
+
+  function poly(pts, fill){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  }
+  function rr(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function draw(t){
+    var driftX = reduced ? 0 : Math.sin(t * .00022) * W * .006;
+    var driftY = reduced ? 0 : Math.cos(t * .00017) * H * .004;
+    var VPx = W * .5 + mx * W * .045 + driftX;
+    var VPy = H * .44 + my * H * .03 + driftY;
+    var aspect = W / H;
+    var bw = W * (aspect < .8 ? .9 : .54);
+    var bh = H * .68;
+    var x0 = VPx - bw / 2, x1 = VPx + bw / 2;
+    var y0 = VPy - bh * .42, y1 = y0 + bh;
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* ---- ceiling ---- */
+    var cg = ctx.createLinearGradient(0, 0, 0, y0);
+    cg.addColorStop(0, '#0c0c11'); cg.addColorStop(1, '#14141c');
+    poly([[0,0],[W,0],[x1,y0],[x0,y0]], cg);
+
+    /* ---- walls ---- */
+    var lw = ctx.createLinearGradient(0, y0, 0, y1);
+    lw.addColorStop(0, '#16161f'); lw.addColorStop(1, '#101017');
+    poly([[0,0],[x0,y0],[x0,y1],[0,H]], lw);
+    var rw = ctx.createLinearGradient(0, y0, 0, y1);
+    rw.addColorStop(0, '#13131a'); rw.addColorStop(1, '#0d0d13');
+    poly([[W,0],[x1,y0],[x1,y1],[W,H]], rw);
+    var back = ctx.createLinearGradient(x0, y0, x0, y1);
+    back.addColorStop(0, '#1a1a24'); back.addColorStop(.6, '#15151d'); back.addColorStop(1, '#101017');
+    ctx.fillStyle = back; ctx.fillRect(x0, y0, bw, bh);
+
+    // baseboards
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    poly([[0,H-14],[0,y1],[x0,y1],[x0,H]], 'rgba(0,0,0,.3)');
+    poly([[W,H-14],[W,y1],[x1,y1],[x1,H]], 'rgba(0,0,0,.3)');
+    ctx.fillRect(x0, y1 - H * .012, bw, H * .012);
+
+    /* ---- floor ---- */
+    var fg = ctx.createLinearGradient(0, y1, 0, H);
+    fg.addColorStop(0, '#17131a'); fg.addColorStop(1, '#0b0908');
+    poly([[0,H],[W,H],[x1,y1],[x0,y1]], fg);
+    ctx.strokeStyle = 'rgba(255,235,200,.05)'; ctx.lineWidth = 1.4;
+    // plank seams converging to VP
+    for (var i = -8; i <= 8; i++){
+      var fx = VPx + i * W * .11;
+      ctx.beginPath(); ctx.moveTo(VPx + i * bw * .055, y1); ctx.lineTo(fx, H); ctx.stroke();
+    }
+    // transverse seams with perspective spacing
+    for (var q = 1; q <= 6; q++){
+      var u = Math.pow(q / 7, 1.7);
+      var yy = y1 + (H - y1) * u;
+      var xl = x0 - (x0) * u * .9, xr = x1 + (W - x1) * u * .9;
+      ctx.beginPath(); ctx.moveTo(xl, yy); ctx.lineTo(xr, yy); ctx.stroke();
+    }
+
+    /* ---- window (back wall, left) ---- */
+    var wx = x0 + bw * .07, wy = y0 + bh * .10, ww = bw * .40, wh = bh * .54;
+    // moonlight spill on the floor
+    poly([[wx, wy + wh],[wx + ww, wy + wh],[wx + ww * 1.3, H * .97],[wx - ww * .18, H * .97]], 'rgba(150,170,220,.045)');
+    // glass
+    var gl = ctx.createLinearGradient(0, wy, 0, wy + wh);
+    gl.addColorStop(0, '#263048'); gl.addColorStop(.55, '#1b2334'); gl.addColorStop(1, '#131927');
+    ctx.fillStyle = gl; ctx.fillRect(wx, wy, ww, wh);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
+    // moon + halo
+    var mX = wx + ww * .72, mY = wy + wh * .2, mR = ww * .065;
+    var mg = ctx.createRadialGradient(mX, mY, mR * .4, mX, mY, mR * 4.2);
+    mg.addColorStop(0, 'rgba(220,228,250,.55)'); mg.addColorStop(1, 'rgba(220,228,250,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mX, mY, mR * 4.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#dde3f2'; ctx.beginPath(); ctx.arc(mX, mY, mR, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(200,208,230,.5)';
+    ctx.beginPath(); ctx.arc(mX - mR * .3, mY + mR * .2, mR * .18, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(mX + mR * .35, mY - mR * .3, mR * .12, 0, 6.283); ctx.fill();
+    // distant rooftops
+    ctx.fillStyle = '#0b0f18';
+    buildings.forEach(function(b){
+      var bh2 = b.h * wh;
+      ctx.fillRect(wx + b.x * ww, wy + wh - bh2, b.w * ww, bh2);
+    });
+    // lit windows in the buildings
+    ctx.fillStyle = 'rgba(255,205,130,.8)';
+    for (var bi = 0; bi < buildings.length; bi++){
+      var bld = buildings[bi];
+      if (bi % 2) ctx.fillRect(wx + bld.x * ww + bld.w * ww * .3, wy + wh - bld.h * wh * .55, 3, 4);
+    }
+    // rain
+    ctx.strokeStyle = 'rgba(185,205,235,.4)'; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    rain.forEach(function(d){
+      var yy2 = ((d.y + t * .00022 * d.v * 60) % 1.18) - .09;
+      var xx2 = d.x - yy2 * .03;
+      ctx.moveTo(wx + xx2 * ww, wy + yy2 * wh);
+      ctx.lineTo(wx + xx2 * ww - 2, wy + yy2 * wh + d.l);
+    });
+    ctx.stroke();
+    ctx.restore();
+    // window frame + cross
+    ctx.strokeStyle = '#07070a'; ctx.lineWidth = Math.max(6, ww * .035);
+    ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = Math.max(3, ww * .018);
+    ctx.beginPath();
+    ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh);
+    ctx.moveTo(wx, wy + wh * .55); ctx.lineTo(wx + ww, wy + wh * .55);
+    ctx.stroke();
+    // sill + cat
+    ctx.fillStyle = '#0d0d12'; ctx.fillRect(wx - 8, wy + wh, ww + 16, 7);
+    (function cat(){
+      var cw = ww * .17, ch2 = wh * .105;
+      var cxp = wx + ww * .70, cyp = wy + wh + 2;
+      ctx.fillStyle = '#040406';
+      // tail hanging over the sill edge
+      ctx.strokeStyle = '#040406'; ctx.lineWidth = ch2 * .16; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cxp + cw * .42, cyp - ch2 * .75);
+      ctx.quadraticCurveTo(cxp + cw * .62, cyp + ch2 * .55, cxp + cw * .5, cyp + ch2 * 1.05);
+      ctx.stroke();
+      // body + haunch
+      ctx.beginPath(); ctx.ellipse(cxp, cyp - ch2 * .62, cw * .5, ch2 * .72, 0, 0, 6.283); ctx.fill();
+      // head
+      var hx = cxp - cw * .06, hy = cyp - ch2 * 1.55, hr = ch2 * .52;
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 6.283); ctx.fill();
+      // ears
+      ctx.beginPath();
+      ctx.moveTo(hx - hr * .78, hy - hr * .42); ctx.lineTo(hx - hr * .62, hy - hr * 1.25); ctx.lineTo(hx - hr * .1, hy - hr * .82);
+      ctx.moveTo(hx + hr * .78, hy - hr * .42); ctx.lineTo(hx + hr * .62, hy - hr * 1.25); ctx.lineTo(hx + hr * .1, hy - hr * .82);
+      ctx.fill();
+      // front paws
+      ctx.fillRect(hx - hr * .55, cyp - ch2 * .32, hr * .34, ch2 * .34);
+      ctx.fillRect(hx + hr * .22, cyp - ch2 * .32, hr * .34, ch2 * .34);
+      // amber eyes (blink every ~3.7s)
+      var blink = reduced ? false : ((t % 3700) < 130);
+      if (!blink){
+        ctx.fillStyle = 'rgba(255,190,90,.95)';
+        ctx.beginPath(); ctx.arc(hx - hr * .34, hy - hr * .05, Math.max(1.4, hr * .11), 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + hr * .34, hy - hr * .05, Math.max(1.4, hr * .11), 0, 6.283); ctx.fill();
       }
+    })();
+
+    /* ---- neon sign ---- */
+    (function neon(){
+      var nx = VPx, ny = y0 + bh * .155;
+      var flick = reduced ? 1 : .94 + .06 * Math.sin(t * .013);
+      if (!reduced && (t % 7000) < 90) flick *= .35;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 ' + Math.max(18, bw * .052) + 'px Unbounded, sans-serif';
+      ctx.shadowColor = 'rgba(150,110,255,.9)'; ctx.shadowBlur = 26;
+      ctx.fillStyle = 'rgba(196,170,255,' + (flick * .95).toFixed(3) + ')';
+      ctx.fillText('nonloft', nx, ny);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,253,255,' + flick.toFixed(3) + ')';
+      ctx.fillText('nonloft', nx, ny);
+      ctx.font = '500 ' + Math.max(8, bw * .013) + 'px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(170,150,255,.55)';
+      ctx.fillText('b o t s  ·  v p n  ·  c o d e', nx, ny + bw * .045);
+      ctx.restore();
+    })();
+
+    /* ---- poster (back wall, right) ---- */
+    (function poster(){
+      var pw = bw * .205, ph = bh * .33;
+      var px = x1 - bw * .055 - pw, py = y0 + bh * .13;
+      ctx.fillStyle = '#191924'; ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, pw, ph);
+      var pg = ctx.createLinearGradient(px, py, px + pw, py + ph);
+      pg.addColorStop(0, 'rgba(139,108,255,.5)'); pg.addColorStop(1, 'rgba(60,180,255,.28)');
+      ctx.fillStyle = pg; ctx.fillRect(px + pw * .12, py + ph * .1, pw * .76, ph * .42);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.font = '700 ' + Math.max(9, pw * .13) + 'px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('EaveVPN', px + pw * .12, py + ph * .4);
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      for (var li = 0; li < 4; li++) ctx.fillRect(px + pw * .12, py + ph * (.6 + li * .085), pw * (.6 - li * .09), ph * .022);
+    })();
+
+    /* ---- shelf with books + plant (back wall, right, under poster) ---- */
+    (function shelf(){
+      var sx = x1 - bw * .055 - bw * .24, sw = bw * .24;
+      var sy = y0 + bh * .52, sh = bh * .085;
+      ctx.fillStyle = '#0e0e13'; ctx.fillRect(sx - 6, sy, sw + 12, 6);
+      var bx = sx + 6;
+      books.forEach(function(b){
+        var bw2 = sw * .055 * b.w, bh3 = sh * b.h;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(bx, sy - bh3, bw2, bh3);
+        ctx.fillStyle = 'rgba(255,255,255,.12)';
+        ctx.fillRect(bx, sy - bh3, bw2, 2);
+        bx += bw2 + sw * .012;
+      });
+      // plant
+      var pxp = sx + sw * .82, pyp = sy;
+      ctx.fillStyle = '#131017';
+      ctx.beginPath();
+      ctx.moveTo(pxp - 9, pyp - 18); ctx.lineTo(pxp + 9, pyp - 18); ctx.lineTo(pxp + 6, pyp); ctx.lineTo(pxp - 6, pyp);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2c4a34';
+      for (var lf = 0; lf < 6; lf++){
+        var ang = -Math.PI / 2 + (lf - 2.5) * .42;
+        ctx.save();
+        ctx.translate(pxp, pyp - 16);
+        ctx.rotate(ang);
+        ctx.beginPath(); ctx.ellipse(0, -11, 4.5, 11, 0, 0, 6.283); ctx.fill();
+        ctx.restore();
+      }
+    })();
+
+    /* ---- garland lights along the ceiling edges ---- */
+    (function garland(){
+      var anchors = [[-20, H * .03],[x0, y0 - 4],[x1, y0 - 4],[W + 20, H * .03]];
+      var cols = ['255,214,150','183,156,255','150,220,255'];
+      ctx.lineWidth = 1.2;
+      for (var s2 = 0; s2 < 3; s2++){
+        var ax = anchors[s2][0], ay = anchors[s2][1], bx2 = anchors[s2+1][0], by2 = anchors[s2+1][1];
+        var sag = 26 + (bx2 - ax) * .045;
+        var cxm = (ax + bx2) / 2, cym = Math.max(ay, by2) + sag;
+        ctx.strokeStyle = 'rgba(255,255,255,.09)';
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cxm, cym, bx2, by2); ctx.stroke();
+        var steps = Math.max(5, Math.floor(Math.abs(bx2 - ax) / 52));
+        for (var bi2 = 0; bi2 <= steps; bi2++){
+          var u2 = bi2 / steps;
+          var qx = (1-u2)*(1-u2)*ax + 2*(1-u2)*u2*cxm + u2*u2*bx2;
+          var qy = (1-u2)*(1-u2)*ay + 2*(1-u2)*u2*cym + u2*u2*by2;
+          var tw = reduced ? .85 : .72 + .28 * Math.sin(t * .002 + bi2 * 1.7 + s2 * 2.3);
+          var col = cols[(bi2 + s2) % 3];
+          var grd = ctx.createRadialGradient(qx, qy + 4, 0, qx, qy + 4, 13);
+          grd.addColorStop(0, 'rgba(' + col + ',' + (0.5 * tw).toFixed(3) + ')');
+          grd.addColorStop(1, 'rgba(' + col + ',0)');
+          ctx.fillStyle = grd;
+          ctx.beginPath(); ctx.arc(qx, qy + 4, 13, 0, 6.283); ctx.fill();
+          ctx.fillStyle = 'rgba(' + col + ',' + (.55 + .45 * tw).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(qx, qy + 4, 2, 0, 6.283); ctx.fill();
+        }
+      }
+    })();
+
+    /* ---- desk group (parallax) ---- */
+    ctx.save();
+    ctx.translate(mx * 12, my * 7);
+    var topY = H * .805, frontY = H * .945;
+    var dL = W * .15, dR = W * .85, fL = W * .09, fR = W * .91;
+    // legs
+    ctx.fillStyle = '#0a0908';
+    ctx.fillRect(dL + W * .02, frontY - 4, W * .018, H - frontY + 30);
+    ctx.fillRect(dR - W * .038, frontY - 4, W * .018, H - frontY + 30);
+    // top surface
+    var dg = ctx.createLinearGradient(0, topY, 0, frontY);
+    dg.addColorStop(0, '#241d18'); dg.addColorStop(1, '#171310');
+    poly([[dL, topY],[dR, topY],[fR, frontY],[fL, frontY]], dg);
+    ctx.fillStyle = '#100d0b';
+    poly([[fL, frontY],[fR, frontY],[fR, frontY + H * .02],[fL, frontY + H * .02]]);
+    // wood grain hints
+    ctx.strokeStyle = 'rgba(255,230,190,.05)'; ctx.lineWidth = 1;
+    for (var gi = 0; gi < 3; gi++){
+      ctx.beginPath();
+      ctx.moveTo(dL + W * .04, topY + (frontY - topY) * (.3 + gi * .25));
+      ctx.lineTo(dR - W * .04, topY + (frontY - topY) * (.3 + gi * .22));
+      ctx.stroke();
+    }
+
+    /* monitor */
+    var monW = Math.min(W * .23, 340), monH = monW * .58;
+    var monX = VPx - monW * .62 + mx * 12, monY = topY - monH - H * .028;
+    // stand
+    ctx.fillStyle = '#0a0a0d';
+    ctx.fillRect(monX + monW / 2 - 4, monY + monH, 8, Math.max(10, topY - monY - monH));
+    ctx.fillRect(monX + monW * .28, topY - 5, monW * .44, 5);
+    // bezel + screen
+    rr(monX, monY, monW, monH, 7); ctx.fillStyle = '#070709'; ctx.fill();
+    var scrX = monX + 7, scrY = monY + 7, scrW = monW - 14, scrH = monH - 14;
+    ctx.fillStyle = '#0b0f16'; ctx.fillRect(scrX, scrY, scrW, scrH);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(scrX, scrY, scrW, scrH); ctx.clip();
+    var lineH = Math.max(7, scrH / 11);
+    var off = reduced ? 0 : (t * .012) % (lineH * codeLines.length);
+    ctx.font = Math.max(6, lineH * .62) + 'px "JetBrains Mono", monospace';
+    for (var ci = 0; ci < codeLines.length + 2; ci++){
+      var cl = codeLines[ci % codeLines.length];
+      var ly = scrY + ((ci * lineH - off) % (lineH * codeLines.length) + lineH * codeLines.length) % (lineH * codeLines.length);
+      if (ly < scrY - lineH || ly > scrY + scrH) continue;
+      ctx.fillStyle = cl.c;
+      ctx.fillRect(scrX + 8 + cl.ind * scrW, ly + lineH * .25, cl.w * scrW * .72, Math.max(2, lineH * .32));
+    }
+    // blinking cursor
+    if (reduced || (t % 1000) < 530){
+      ctx.fillStyle = 'rgba(190,255,210,.85)';
+      ctx.fillRect(scrX + 10, scrY + scrH - lineH * 1.15, Math.max(3, lineH * .45), lineH * .8);
+    }
+    ctx.restore();
+    // screen glow spill on desk
+    ctx.fillStyle = 'rgba(120,170,255,.05)';
+    ctx.beginPath(); ctx.ellipse(monX + monW / 2, topY + 8, monW * .62, 14, 0, 0, 6.283); ctx.fill();
+
+    /* keyboard */
+    (function kb(){
+      var kw = monW * .82, kx = monX + monW / 2 - kw / 2, ky = topY + H * .018;
+      var kh = H * .026;
+      poly([[kx, ky],[kx + kw, ky],[kx + kw * 1.04, ky + kh],[kx - kw * .04, ky + kh]], '#0c0d10');
+      ctx.fillStyle = 'rgba(255,255,255,.07)';
+      var cols2 = 12, rows2 = 3;
+      for (var r3 = 0; r3 < rows2; r3++) for (var c3 = 0; c3 < cols2; c3++){
+        var u3 = c3 / cols2, v3 = r3 / rows2;
+        ctx.fillRect(kx + 6 + u3 * (kw - 12) + v3 * 4, ky + 3 + v3 * (kh - 6), (kw - 12) / cols2 - 3, (kh - 6) / rows2 - 2);
+      }
+    })();
+
+    /* mug */
+    (function mug(){
+      var mugX = monX + monW * .86, mugY = topY + H * .012, mugW = Math.max(14, W * .02), mugH = mugW * 1.25;
+      ctx.fillStyle = '#23232e'; ctx.fillRect(mugX, mugY - mugH, mugW, mugH);
+      ctx.strokeStyle = '#23232e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(mugX + mugW + 4, mugY - mugH * .55, mugH * .26, -1.2, 1.4); ctx.stroke();
+      ctx.fillStyle = 'rgba(90,55,30,.9)'; ctx.fillRect(mugX + 2, mugY - mugH + 2, mugW - 4, 3);
+      // steam
+      if (!reduced){
+        ctx.strokeStyle = 'rgba(220,225,245,.35)'; ctx.lineWidth = 1.4;
+        for (var st = 0; st < 2; st++){
+          var ph = t * .002 + st * 2.1;
+          ctx.beginPath();
+          ctx.moveTo(mugX + mugW * (.35 + st * .3), mugY - mugH - 4);
+          ctx.quadraticCurveTo(mugX + mugW * (.35 + st * .3) + Math.sin(ph) * 4, mugY - mugH - 12, mugX + mugW * (.35 + st * .3) + Math.sin(ph + 1) * 5, mugY - mugH - 20);
+          ctx.stroke();
+        }
+      }
+    })();
+
+    /* desk plant */
+    (function dplant(){
+      var px2 = W * .235 + mx * 12, py2 = topY + H * .03;
+      ctx.fillStyle = '#191521';
+      ctx.beginPath();
+      ctx.moveTo(px2 - 13, py2 - 22); ctx.lineTo(px2 + 13, py2 - 22); ctx.lineTo(px2 + 9, py2); ctx.lineTo(px2 - 9, py2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2e4f36';
+      for (var lf2 = 0; lf2 < 7; lf2++){
+        ctx.save();
+        ctx.translate(px2, py2 - 20);
+        ctx.rotate(-Math.PI / 2 + (lf2 - 3) * .4);
+        ctx.beginPath(); ctx.ellipse(0, -15, 5.5, 15, 0, 0, 6.283); ctx.fill();
+        ctx.restore();
+      }
+    })();
+
+    /* lamp (right side of desk) */
+    (function lamp(){
+      var baseX = W * .795, baseY = topY + H * .016;
+      var headX = W * .755, headY = topY - H * .115;
+      // warm glow (additive)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      var lg = ctx.createRadialGradient(headX, headY + 8, 4, headX, headY + 8, W * .19);
+      lg.addColorStop(0, 'rgba(255,196,110,.34)');
+      lg.addColorStop(.5, 'rgba(255,180,100,.10)');
+      lg.addColorStop(1, 'rgba(255,180,100,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(headX, headY + 8, W * .19, 0, 6.283); ctx.fill();
+      ctx.restore();
+      // light cone to desk
+      ctx.fillStyle = 'rgba(255,200,120,.05)';
+      poly([[headX - 12, headY + 10],[headX + 12, headY + 10],[headX + W * .09, topY + 12],[headX - W * .11, topY + 12]]);
+      // pool of light on the desk
+      ctx.fillStyle = 'rgba(255,205,130,.10)';
+      ctx.beginPath(); ctx.ellipse(headX - W * .01, topY + 13, W * .1, 10, 0, 0, 6.283); ctx.fill();
+      // stand + arm + head
+      ctx.strokeStyle = '#0c0c10'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(baseX - 4, baseY - H * .045); ctx.lineTo(headX + 16, headY - 8); ctx.stroke();
+      ctx.fillStyle = '#0c0c10';
+      ctx.beginPath(); ctx.ellipse(baseX, baseY, 16, 5, 0, 0, 6.283); ctx.fill();
+      ctx.save();
+      ctx.translate(headX, headY); ctx.rotate(.5);
+      ctx.beginPath();
+      ctx.moveTo(-17, -8); ctx.lineTo(17, -8); ctx.lineTo(10, 12); ctx.lineTo(-10, 12);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd9a0';
+      ctx.beginPath(); ctx.ellipse(0, 11, 9, 3.2, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    })();
+    ctx.restore();
+
+    /* ---- chair (foreground silhouette) ---- */
+    ctx.save();
+    ctx.translate(mx * 24, my * 13);
+    (function chair(){
+      var ccx = W * .5, bw3 = Math.min(W * .19, 210), bh4 = H * .21;
+      var top = H * .835;
+      // floor shadow
+      ctx.fillStyle = 'rgba(0,0,0,.5)';
+      ctx.beginPath(); ctx.ellipse(ccx, H * .995, bw3 * .72, 13, 0, 0, 6.283); ctx.fill();
+      // stem + base
+      ctx.strokeStyle = '#0a0a0e'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ccx, top + bh4 * .82); ctx.lineTo(ccx, H * .972); ctx.stroke();
+      ctx.lineWidth = 5;
+      [[-1, .5],[1, .5],[0, 1]].forEach(function(f){
+        ctx.beginPath();
+        ctx.moveTo(ccx, H * .972);
+        ctx.lineTo(ccx + f[0] * bw3 * .52, H * .972 + f[1] * 12);
+        ctx.stroke();
+        ctx.fillStyle = '#0a0a0e';
+        ctx.beginPath(); ctx.arc(ccx + f[0] * bw3 * .52, H * .972 + f[1] * 12 + 3, 5, 0, 6.283); ctx.fill();
+      });
+      // backrest
+      rr(ccx - bw3 / 2, top, bw3, bh4, 20);
+      var chg = ctx.createLinearGradient(0, top, 0, top + bh4);
+      chg.addColorStop(0, '#17171f'); chg.addColorStop(1, '#0c0c11');
+      ctx.fillStyle = chg; ctx.fill();
+      ctx.strokeStyle = 'rgba(190,200,255,.13)'; ctx.lineWidth = 1.6; ctx.stroke();
+      // headrest
+      rr(ccx - bw3 * .26, top - H * .045, bw3 * .52, H * .052, 12);
+      ctx.fillStyle = '#121218'; ctx.fill();
+      ctx.strokeStyle = 'rgba(190,200,255,.10)'; ctx.stroke();
+      // rim light along the top edge
+      ctx.strokeStyle = 'rgba(200,205,255,.20)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ccx - bw3 * .38, top + 4);
+      ctx.quadraticCurveTo(ccx, top - 5, ccx + bw3 * .38, top + 4);
+      ctx.stroke();
+    })();
+    ctx.restore();
+
+    /* ---- dust motes ---- */
+    if (!reduced){
+      ctx.fillStyle = '#fff';
+      dust.forEach(function(p){
+        var dx = p.x * W + Math.sin(t * .0004 * p.sp + p.ph) * 14 + mx * 8;
+        var dy = (p.y * H + t * .004 * p.sp) % H;
+        ctx.globalAlpha = p.a * (0.7 + 0.3 * Math.sin(t * .001 + p.ph));
+        ctx.beginPath(); ctx.arc(dx, dy, p.r, 0, 6.283); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- loop ---------- */
+  resize();
+  if (document.fonts && document.fonts.load){
+    document.fonts.load('700 40px Unbounded').then(function(){ if (reduced) draw(0); });
+    document.fonts.load('500 14px "JetBrains Mono"').then(function(){ if (reduced) draw(0); });
+  }
+  if (reduced){
+    draw(0);
+  } else {
+    (function loop(ts){
+      mx += (mxT - mx) * .055;
+      my += (myT - my) * .055;
+      draw(ts);
       requestAnimationFrame(loop);
     })(0);
   }
+})();
 </script>
 </body>
 </html>
